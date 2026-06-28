@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OSCE Timer - Bangkok Hospital Trat</title>
+    <!-- นำเข้าฟอนต์ Prompt เพื่อความสวยงามทันสมัย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-color: #8B1E1E;
+            --primary-light: #F9EAEA;
+            --text-dark: #333333;
+            --text-muted: #777777;
+            --bg-color: #EFEFEF;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* การ์ดหลักอิงตามหน้าตาใน Screenshot.jpg */
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 450px;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ส่วนหัวสีแดง */
+        .header {
+            background: var(--primary-color);
+            color: #ffffff;
+            padding: 35px 35px 30px 35px;
+        }
+
+        .header .sub-title {
+            font-size: 14px;
+            font-weight: 400;
+            letter-spacing: 1px;
+            opacity: 0.9;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .header .main-title {
+            font-size: 28px;
+            font-weight: 600;
+        }
+
+        /* ส่วนเนื้อหาภายใน */
+        .content {
+            padding: 30px 35px;
+            text-align: center;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Progress Bar แสดงสถานะ 4 ขั้นตอน */
+        .progress-container {
+            display: flex;
+            width: 100%;
+            gap: 8px;
+            margin-bottom: 35px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            flex: 1;
+            background-color: #F0D5D5;
+            border-radius: 10px;
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-bar.active {
+            background-color: var(--primary-color);
+        }
+
+        /* ชื่อขั้นตอนปัจจุบัน */
+        .step-title {
+            color: var(--primary-color);
+            font-size: 26px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .step-status {
+            color: var(--text-muted);
+            font-size: 16px;
+            margin-bottom: 25px;
+        }
+
+        /* ตัวเลขจับเวลาขนาดใหญ่ */
+        .timer-display {
+            font-size: 90px;
+            font-weight: 600;
+            color: var(--text-dark);
+            line-height: 1;
+            margin-bottom: 35px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* ปุ่มกด */
+        .button-group {
+            display: flex;
+            width: 100%;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 16px;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #6F1616;
+        }
+
+        .btn-secondary {
+            background-color: white;
+            color: var(--text-muted);
+            border: 1px solid #E0E0E0;
+        }
+
+        .btn-secondary:hover {
+            background-color: #F5F5F5;
+        }
+
+        /* ส่วนท้ายแสดงภาพรวมเวลา */
+        .footer {
+            border-top: 1px solid #EEEEEE;
+            padding: 20px 35px;
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-muted);
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- ส่วนหัว -->
+        <div class="header">
+            <div class="sub-title">OSCE • BANGKOK HOSPITAL TRAT</div>
+            <div class="main-title">การเช็ดตัวลดไข้เด็ก</div>
+        </div>
+
+        <!-- เนื้อหาและตัวจับเวลา -->
+        <div class="content">
+            <!-- แถบสถานะ 4 ช่วง -->
+            <div class="progress-container">
+                <div class="progress-bar" id="bar-0"></div>
+                <div class="progress-bar" id="bar-1"></div>
+                <div class="progress-bar" id="bar-2"></div>
+                <div class="progress-bar" id="bar-3"></div>
+            </div>
+
+            <div class="step-title" id="step-name">อ่านสถานการณ์</div>
+            <div class="step-status" id="step-status">พร้อมเริ่มจับเวลา...</div>
+
+            <div class="timer-display" id="time-left">01:00</div>
+
+            <!-- ปุ่มควบคุม -->
+            <div class="button-group">
+                <button class="btn btn-primary" id="btn-start" onclick="toggleTimer()">เริ่มทำงาน</button>
+                <button class="btn btn-secondary" onclick="resetTimer()">รีเซ็ต</button>
+            </div>
+        </div>
+
+        <!-- ส่วนท้ายการ์ด -->
+        <div class="footer">
+            <div id="phase-index">ช่วง 1/4</div>
+            <div id="total-time">เวลารวม 00:00</div>
+        </div>
+    </div>
+
+    <script>
+        // กำหนดรายละเอียดของแต่ละช่วง (เวลาเป็นวินาที) และคำพูดที่ต้องการให้พูดแจ้งเตือน
+        const phases = [
+            { name: "อ่านสถานการณ์", duration: 1 * 60, speech: "เริ่มอ่านสถานการณ์" },
+            { name: "สอบปฏิบัติ", duration: 5 * 60, speech: "เริ่มสอบปฏิบัติ" },
+            { name: "Feedback", duration: 1 * 60, speech: "เริ่ม ฟีดแบ็ก" },
+            { name: "Break", duration: 3 * 60, speech: "เริ่ม ช่วงพัก" }
+        ];
+
+        let currentPhaseIdx = 0;
+        let timeLeft = phases[0].duration;
+        let totalElapsedSeconds = 0;
+        let timerInterval = null;
+        let isRunning = false;
+
+        // ตัวสร้างระบบเสียงสัญญาณเตือนบี๊บ (Web Audio API)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playBeep(frequency, duration) {
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+            const oscillator = audioCtx.Normally I can help with things like this, but I don't seem to have access to that content. You can try again or ask me for something else.
